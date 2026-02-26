@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gabby's Fashion Game</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #5e3a87, #b57edc);
+        color: white;
+        text-align: center;
+    }
+    header {
+        padding: 60px 20px;
+        background: rgba(0,0,0,0.25);
+    }
+    h1 {
+        font-size: 40px;
+        color: #f7d9ff;
+    }
+    button {
+        background: #f7c6ff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-size: 16px;
+        color: #4a2a63;
+        cursor: pointer;
+        margin-top: 20px;
+    }
+    button:hover {
+        opacity: 0.9;
+    }
+    .section {
+        display: none;
+        padding: 40px 20px;
+    }
+    select {
+        padding: 10px;
+        border-radius: 10px;
+        border: none;
+        margin: 10px;
+        font-size: 16px;
+    }
+    .wrapper {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 30px;
+    }
+    .character-box {
+        background: rgba(255,255,255,0.15);
+        padding: 20px;
+        border-radius: 15px;
+        width: 240px;
+        margin: 20px auto;
+    }
+    .model {
+        position: relative;
+        width: 180px;
+        height: 290px;
+        margin: 0 auto;
+        background: rgba(0,0,0,0.08);
+        border-radius: 18px;
+        overflow: visible;
+    }
+    .layer {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    /* BODY CORE (torso/hips) */
+    .body-core {
+        top: 110px;
+        border-radius: 40px 40px 35px 35px;
+        z-index: 3;
+    }
+    .body-B1 { width: 82px; height: 112px; } /* cute */
+    .body-B2 { width: 62px; height: 122px; } /* slim */
+    .body-B3 { width: 72px; height: 118px; } /* balanced */
+
+    /* HEAD + FACE */
+    .head {
+        top: 28px;
+        width: 72px;
+        height: 78px;
+        border-radius: 45px;
+        box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+        z-index: 4;
+    }
+    .face {
+        top: 42px;
+        width: 64px;
+        height: 58px;
+        border-radius: 35px;
+        background: transparent;
+        pointer-events: none;
+        z-index: 6;
+    }
+
+    /* F2: semi‑realistic */
+    .face-F2 .eye {
+        position: absolute;
+        top: 20px;
+        width: 12px;
+        height: 8px;
+        background: #2b1b16;
+        border-radius: 50% / 60%;
+    }
+    .face-F2 .eye.left { left: 16px; }
+    .face-F2 .eye.right { right: 16px; }
+    .face-F2 .brow {
+        position: absolute;
+        top: 14px;
+        width: 16px;
+        height: 3px;
+        background: #2b1b16;
+        border-radius: 2px;
+    }
+    .face-F2 .brow.left { left: 14px; }
+    .face-F2 .brow.right { right: 14px; }
+    .face-F2 .mouth {
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+        width: 26px;
+        height: 11px;
+        border-radius: 0 0 20px 20px;
+        border-bottom: 3px solid #b35a5a;
+        transform: translateX(-50%);
+    }
+
+    /* F4: minimal */
+    .face-F4 .eye {
+        position: absolute;
+        top: 22px;
+        width: 8px;
+        height: 8px;
+        background: #2b1b16;
+        border-radius: 50%;
+    }
+    .face-F4 .eye.left { left: 20px; }
+    .face-F4 .eye.right { right: 20px; }
+    .face-F4 .brow {
+        display: none;
+    }
+    .face-F4 .mouth {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        width: 18px;
+        height: 2px;
+        background: #b35a5a;
+        border-radius: 2px;
+        transform: translateX(-50%);
+    }
+
+    /* NECK */
+    .neck {
+        top: 95px;
+        width: 26px;
+        height: 18px;
+        border-radius: 12px;
+        z-index: 3;
+    }
+
+    /* ARMS (attached to torso) */
+    .arm {
+        position: absolute;
+        top: 118px;
+        width: 20px;
+        height: 90px;
+        border-radius: 20px;
+        background: #f1c27d;
+        transform-origin: top center;
+        z-index: 2;
+    }
+    .arm.left  { left: calc(50% - 55px); }
+    .arm.right { left: calc(50% + 35px); }
+
+    /* LEGS */
+    .leg {
+        position: absolute;
+        top: 200px;
+        width: 24px;
+        height: 82px;
+        border-radius: 18px;
+        background: #f1c27d;
+        z-index: 1;
+    }
+    .leg.left  { left: calc(50% - 18px); }
+    .leg.right { left: calc(50% + 4px); }
+
+    /* HAIR: back + front fringe */
+    .hair-back {
+        top: 24px;
+        width: 100px;
+        height: 100px;
+        border-radius: 60px;
+        box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+        z-index: 2;
+    }
+    .hair-front {
+        top: 40px;
+        width: 70px;
+        height: 32px;
+        border-radius: 40px;
+        z-index: 5;
+        clip-path: inset(0 0 40% 0); /* keeps fringe above brows, not over eyes */
+    }
+
+    /* POSES */
+    .pose-A1 .body-core,
+    .pose-A1 .head,
+    .pose-A1 .hair-back,
+    .pose-A1 .hair-front,
+    .pose-A1 .neck,
+    .pose-A1 .top-layer,
+    .pose-A1 .bottom-layer,
+    .pose-A1 .dress-layer,
+    .pose-A1 .shoes-layer,
+    .pose-A1 .arm,
+    .pose-A1 .leg {
+        transform: translateX(-50%) rotate(0deg);
+    }
+    .pose-A2 .body-core { transform: translateX(-50%) rotate(3deg); }
+    .pose-A2 .head      { transform: translateX(-50%) rotate(-2deg); }
+    .pose-A2 .hair-back,
+    .pose-A2 .hair-front { transform: translateX(-50%) rotate(-2deg); }
+    .pose-A2 .neck      { transform: translateX(-50%) rotate(2deg); }
+    .pose-A2 .arm.left  { transform: translateX(-50%) rotate(10deg); }
+    .pose-A2 .arm.right { transform: translateX(-50%) rotate(-12deg); }
+    .pose-A2 .leg.left  { transform: translateX(-50%) rotate(4deg); }
+    .pose-A2 .leg.right { transform: translateX(-50%) rotate(-2deg); }
+    .pose-A2 .top-layer,
+    .pose-A2 .bottom-layer,
+    .pose-A2 .dress-layer { transform: translateX(-50%) rotate(3deg); }
+    .pose-A2 .shoes-layer { transform: translateX(-50%) rotate(2deg); }
+
+    /* CLOTHING */
+    .top-layer {
+        top: 118px;
+        width: 96px;
+        height: 68px;
+        border-radius: 50px 50px 35px 35px;
+        box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        z-index: 4;
+    }
+    .bottom-layer {
+        top: 168px;
+        width: 84px;
+        height: 72px;
+        border-radius: 30px 30px 25px 25px;
+        z-index: 3;
+    }
+    .bottom-layer::before,
+    .bottom-layer::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        width: 40%;
+        height: 70%;
+        border-radius: 20px;
+        background: inherit;
+    }
+    .bottom-layer::before { left: 8%; }
+    .bottom-layer::after  { right: 8%; }
+
+    .dress-layer {
+        top: 122px;
+        width: 110px;
+        height: 135px;
+        border-radius: 55px 55px 18px 18px;
+        box-shadow: 0 5px 0 rgba(0,0,0,0.18);
+        z-index: 4;
+    }
+    .dress-layer::after {
+        content: "";
+        position: absolute;
+        bottom: -6px;
+        left: 50%;
+        width: 120%;
+        height: 30px;
+        border-radius: 50%;
+        transform: translateX(-50%);
+        background: inherit;
+        opacity: 0.9;
+    }
+
+    .shoes-layer {
+        top: 236px;
+        width: 86px;
+        height: 30px;
+        border-radius: 18px;
+        box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+        z-index: 2;
+    }
+    .shoes-layer::before,
+    .shoes-layer::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        width: 46%;
+        height: 100%;
+        border-radius: 16px;
+        background: inherit;
+    }
+    .shoes-layer::before { left: 2%; }
+    .shoes-layer::after  { right: 2%; }
+
+    .result {
+        margin-top: 20px;
+        font-size: 20px;
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Gabby's Fashion Game</h1>
+    <p>Where Style Takes Flight ✨</p>
+    <button onclick="showSection('studio')">Enter the Style Studio</button>
+</header>
+
+<!-- STYLE STUDIO -->
+<div id="studio" class="section">
+    <h2>Style Studio</h2>
+    <p>Build Gabby's outfit and see her model!</p>
+
+    <!-- SELECTORS -->
+    <select id="skin" onchange="updateCharacter()">
+        <option value="">Skin Tone</option>
+        <option value="light">Light Skin</option>
+        <option value="medium">Medium Skin</option>
+        <option value="tan">Tan Skin</option>
+        <option value="deep">Deep Skin</option>
+    </select>
+
+    <select id="hair" onchange="updateCharacter()">
+        <option value="">Hairstyle</option>
+        <option value="curly">Curly Hair</option>
+        <option value="wavy">Wavy Hair</option>
+        <option value="straight">Straight Hair</option>
+        <option value="bald">Bald</option>
+        <option value="blonde">Blonde Hair</option>
+        <option value="red">Red Hair</option>
+        <option value="curly_ponytail">Curly Ponytail</option>
+        <option value="high_ponytail">High Ponytail</option>
+        <option value="low_ponytail">Low Ponytail</option>
+        <option value="messy_bun">Messy Bun</option>
+        <option value="braids">Braids</option>
+    </select>
+
+    <select id="top" onchange="updateCharacter()">
+        <option value="">Top</option>
+        <option value="cute_top">Cute Top</option>
+        <option value="tshirt">T‑Shirt</option>
+        <option value="jacket">Jacket</option>
+        <option value="crop_jacket">Crop Jacket</option>
+    </select>
+
+    <select id="dress" onchange="updateCharacter()">
+        <option value="">Dress</option>
+        <option value="prom_dress">Prom Dress</option>
+        <option value="picnic_dress">Picnic Dress</option>
+        <option value="party_dress">Party Dress</option>
+    </select>
+
+    <select id="bottom" onchange="updateCharacter()">
+        <option value="">Bottoms</option>
+        <option value="jeans">Jeans</option>
+        <option value="shorts">Shorts</option>
+        <option value="cargo_pants">Cargo Pants</option>
+        <option value="sports_pants">Sports Pants</option>
+    </select>
+
+    <select id="shoes" onchange="updateCharacter()">
+        <option value="">Shoes</option>
+        <option value="heels">Heels</option>
+        <option value="sneakers">Sneakers</option>
+        <option value="sandals">Sandals</option>
+        <option value="boots">Boots</option>
+    </select>
+
+    <br>
+
+    <select id="bodyType" onchange="updateCharacter()">
+        <option value="B1">Cute Body</option>
+        <option value="B2">Slim Body</option>
+        <option value="B3" selected>Balanced Body</option>
+    </select>
+
+    <select id="pose" onchange="updateCharacter()">
+        <option value="A1">Neutral Pose</option>
+        <option value="A2">Cute Pose</option>
+    </select>
+
+    <select id="faceStyle" onchange="updateCharacter()">
+        <option value="F2">Face: Semi‑Realistic</option>
+        <option value="F4">Face: Minimal</option>
+    </select>
+
+    <!-- CHARACTER PREVIEW -->
+    <div class="wrapper">
+        <div>
+            <h3>Gabby's Character</h3>
+            <div class="character-box">
+                <div id="gabbyModel" class="model pose-A1">
+                    <!-- arms -->
+                    <div class="arm left"  id="gabby-arm-left"></div>
+                    <div class="arm right" id="gabby-arm-right"></div>
+                    <!-- legs -->
+                    <div class="leg left"  id="gabby-leg-left"></div>
+                    <div class="leg right" id="gabby-leg-right"></div>
+                    <!-- body core -->
+                    <div class="layer body-core body-B3" id="gabby-body"></div>
+                    <!-- neck -->
+                    <div class="layer neck" id="gabby-neck"></div>
+                    <!-- hair back -->
+                    <div class="layer hair-back" id="gabby-hair-back"></div>
+                    <!-- head -->
+                    <div class="layer head" id="gabby-head"></div>
+                    <!-- face -->
+                    <div class="layer face face-F2" id="gabby-face">
+                        <div class="brow left"></div>
+                        <div class="brow right"></div>
+                        <div class="eye left"></div>
+                        <div class="eye right"></div>
+                        <div class="mouth"></div>
+                    </div>
+                    <!-- hair front fringe -->
+                    <div class="layer hair-front" id="gabby-hair-front"></div>
+                    <!-- clothes -->
+                    <div class="layer top-layer" id="gabby-top"></div>
+                    <div class="layer bottom-layer" id="gabby-bottom"></div>
+                    <div class="layer dress-layer" id="gabby-dress"></div>
+                    <div class="layer shoes-layer" id="gabby-shoes"></div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3>AI Competitor</h3>
+            <div class="character-box">
+                <div id="aiModel" class="model pose-A1">
+                    <!-- arms -->
+                    <div class="arm left"  id="ai-arm-left"></div>
+                    <div class="arm right" id="ai-arm-right"></div>
+                    <!-- legs -->
+                    <div class="leg left"  id="ai-leg-left"></div>
+                    <div class="leg right" id="ai-leg-right"></div>
+                    <!-- body core -->
+                    <div class="layer body-core body-B2" id="ai-body"></div>
+                    <!-- neck -->
+                    <div class="layer neck" id="ai-neck"></div>
+                    <!-- hair back -->
+                    <div class="layer hair-back" id="ai-hair-back"></div>
+                    <!-- head -->
+                    <div class="layer head" id="ai-head"></div>
+                    <!-- face -->
+                    <div class="layer face face-F2" id="ai-face">
+                        <div class="brow left"></div>
+                        <div class="brow right"></div>
+                        <div class="eye left"></div>
+                        <div class="eye right"></div>
+                        <div class="mouth"></div>
+                    </div>
+                    <!-- hair front fringe -->
+                    <div class="layer hair-front" id="ai-hair-front"></div>
+                    <!-- clothes -->
+                    <div class="layer top-layer" id="ai-top"></div>
+                    <div class="layer bottom-layer" id="ai-bottom"></div>
+                    <div class="layer dress-layer" id="ai-dress"></div>
+                    <div class="layer shoes-layer" id="ai-shoes"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button onclick="styleBattle()">Style Battle vs AI 👑</button>
+    <div id="battleResult" class="result"></div>
+
+    <button onclick="showSection('challenges')">Next: Style Challenges</button>
+</div>
+
+<!-- CHALLENGES -->
+<div id="challenges" class="section">
+    <h2>Global Style Challenges 🌍</h2>
+    <p>Choose a challenge and unlock a badge!</p>
+
+    <button onclick="unlock('Paris Café Chic')">Paris Café Chic</button>
+    <button onclick="unlock('Tokyo Neon Night')">Tokyo Neon Night</button>
+    <button onclick="unlock('NYC Trendsetter')">NYC Trendsetter</button>
+
+    <div id="badgeArea"></div>
+
+    <button onclick="showSection('birthday')">Final Surprise</button>
+</div>
+
+<!-- BIRTHDAY PAGE -->
+<div id="birthday" class="section">
+    <h2>Happy 11th Birthday, Gabby! 🎉</h2>
+    <p>You are stylish, creative, adventurous, and absolutely iconic.<br>The world is your runway. 💜✨</p>
+</div>
+
+<script>
+// COLORS
+const skinColors = {
+    light:  "#ffd9b3",
+    medium: "#f1b07b",
+    tan:    "#d28a5b",
+    deep:   "#8b5a2b"
+};
+
+const hairColors = {
+    curly:          "#3b2416",
+    wavy:           "#4a2b1a",
+    straight:       "#2f1b10",
+    bald:           null,
+    blonde:         "#f7e08c",
+    red:            "#c24b3b",
+    curly_ponytail: "#3b2416",
+    high_ponytail:  "#4a2b1a",
+    low_ponytail:   "#2f1b10",
+    messy_bun:      "#3b2416",
+    braids:         "#1f120a"
+};
+
+const topColors = {
+    cute_top:    "#ff7fbf",
+    tshirt:      "#7fc8ff",
+    jacket:      "#7f8cff",
+    crop_jacket: "#ffb37f"
+};
+
+const dressColors = {
+    prom_dress:   "#ff66cc",
+    picnic_dress: "#7fe0a8",
+    party_dress:  "#ffdf7f"
+};
+
+const bottomColors = {
+    jeans:        "#4a6fb3",
+    shorts:       "#ffb37f",
+    cargo_pants:  "#7f8c7f",
+    sports_pants: "#7f9cff"
+};
+
+const shoeColors = {
+    heels:    "#ff66a3",
+    sneakers: "#ffffff",
+    sandals:  "#ffdf7f",
+    boots:    "#5b3b1f"
+};
+
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+}
+
+// Set one model (gabby or ai)
+function setModel(prefix, bodyType, pose, faceStyle, skinKey, hairKey, topKey, dressKey, bottomKey, shoesKey) {
+    const model = document.getElementById(prefix + "Model");
+    const head  = document.getElementById(prefix + "-head");
+    const neck  = document.getElementById(prefix + "-neck");
+    const body  = document.getElementById(prefix + "-body");
+    const armL  = document.getElementById(prefix + "-arm-left");
+    const armR  = document.getElementById(prefix + "-arm-right");
+    const legL  = document.getElementById(prefix + "-leg-left");
+    const legR  = document.getElementById(prefix + "-leg-right");
+    const hairBack  = document.getElementById(prefix + "-hair-back");
+    const hairFront = document.getElementById(prefix + "-hair-front");
+    const top   = document.getElementById(prefix + "-top");
+    const bottom= document.getElementById(prefix + "-bottom");
+    const dress = document.getElementById(prefix + "-dress");
+    const shoes = document.getElementById(prefix + "-shoes");
+    const face  = document.getElementById(prefix + "-face");
+
+    // pose
+    model.classList.remove("pose-A1","pose-A2");
+    model.classList.add("pose-" + pose);
+
+    // body type
+    body.className = "layer body-core body-" + bodyType;
+
+    // face style
+    face.className = "layer face face-" + faceStyle;
+
+    // skin color
+    const skinColor = skinKey ? skinColors[skinKey] : "#f1c27d";
+    head.style.background  = skinColor;
+    neck.style.background  = skinColor;
+    body.style.background  = skinColor;
+    armL.style.background  = skinColor;
+    armR.style.background  = skinColor;
+    legL.style.background  = skinColor;
+    legR.style.background  = skinColor;
+
+    // hair
+    const hairColor = hairKey ? hairColors[hairKey] : null;
+    if (hairColor) {
+        hairBack.style.display  = "block";
+        hairFront.style.display = "block";
+        hairBack.style.background  = hairColor;
+        hairFront.style.background = hairColor;
+    } else {
+        hairBack.style.display  = "none";
+        hairFront.style.display = "none";
+    }
+
+    // reset clothes
+    top.style.display = "none";
+    bottom.style.display = "none";
+    dress.style.display = "none";
+    shoes.style.display = "none";
+
+    // dress vs top+bottom
+    if (dressKey && dressColors[dressKey]) {
+        dress.style.display = "block";
+        dress.style.background = dressColors[dressKey];
+    } else {
+        if (topKey && topColors[topKey]) {
+            top.style.display = "block";
+            top.style.background = topColors[topKey];
+        }
+        if (bottomKey && bottomColors[bottomKey]) {
+            bottom.style.display = "block";
+            bottom.style.background = bottomColors[bottomKey];
+        }
+    }
+
+    if (shoesKey && shoeColors[shoesKey]) {
+        shoes.style.display = "block";
+        shoes.style.background = shoeColors[shoesKey];
+    }
+}
+
+function updateCharacter() {
+    const skin   = document.getElementById("skin").value;
+    const hair   = document.getElementById("hair").value;
+    const top    = document.getElementById("top").value;
+    const dress  = document.getElementById("dress").value;
+    const bottom = document.getElementById("bottom").value;
+    const shoes  = document.getElementById("shoes").value;
+    const bodyType  = document.getElementById("bodyType").value || "B3";
+    const pose      = document.getElementById("pose").value || "A1";
+    const faceStyle = document.getElementById("faceStyle").value || "F2";
+
+    setModel("gabby", bodyType, pose, faceStyle, skin, hair, top, dress, bottom, shoes);
+
+    // reset AI to a neutral look
+    setModel("ai", "B2", "A1", "F2", "medium", "straight", null, null, null, null);
+    document.getElementById("battleResult").textContent = "";
+}
+
+function styleBattle() {
+    const skinKeys   = Object.keys(skinColors);
+    const hairKeys   = Object.keys(hairColors);
+    const topKeys    = Object.keys(topColors);
+    const dressKeys  = Object.keys(dressColors);
+    const bottomKeys = Object.keys(bottomColors);
+    const shoeKeys   = Object.keys(shoeColors);
+    const bodyTypes  = ["B1","B2","B3"];
+    const poses      = ["A1","A2"];
+    const faces      = ["F2","F4"];
+
+    function r(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+    const aiSkin  = r(skinKeys);
+    const aiHair  = r(hairKeys);
+    const aiShoes = r(shoeKeys);
+    const aiBody  = r(bodyTypes);
+    const aiPose  = r(poses);
+    const aiFace  = r(faces);
+
+    let aiTop = "";
+    let aiDress = "";
+    let aiBottom = "";
+
+    if (Math.random() < 0.5 && dressKeys.length > 0) {
+        aiDress = r(dressKeys);
+    } else {
+        if (topKeys.length > 0)    aiTop    = r(topKeys);
+        if (bottomKeys.length > 0) aiBottom = r(bottomKeys);
+    }
+
+    setModel("ai", aiBody, aiPose, aiFace, aiSkin, aiHair, aiTop, aiDress, aiBottom, aiShoes);
+
+    document.getElementById("battleResult").textContent =
+        Math.random() < 0.6 ? "Winner: Gabby 👑" : "Winner: AI 🤖";
+}
+
+function unlock(challenge) {
+    document.getElementById("badgeArea").innerHTML =
+        `<p>Badge Unlocked: ${challenge} ✨</p>`;
+}
+
+// start on studio
+showSection('studio');
+updateCharacter();
+</script>
+
+</body>
+</html>
